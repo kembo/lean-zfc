@@ -67,4 +67,34 @@ def instantiate {n : Nat} (t : Fin n) (f : Formula n) : Formula n
     | quant_univ a => subst t a
     | _ => f
 
+/-- 含意の前件(左側)を返す　含意以外の式はそのまま返す -/
+def imp_left {n : Nat} (f : Formula n) : Formula n
+  := match f with
+    | imp a _ => a
+    | _ => f
+/-- 含意の後件(右側)を返す　含意以外の式はそのまま返す -/
+def imp_right {n : Nat} (f : Formula n) : Formula n
+  := match f with
+    | imp _ b => b
+    | _ => f
+
+/-- 選言の左側を返す -/
+-- A∨B=(A→⊥)→B に基づいて imp_left / imp_right を適用
+def or_left {n : Nat} : Formula n → Formula n := imp_left ∘ imp_left
+/-- 選言の右側を返す -/
+def or_right {n : Nat} : Formula n → Formula n := imp_right
+
+/-- 連言の左側を返す -/
+-- A∧B=(A→(B→⊥))→⊥ に基づいて imp_left / imp_right を適用
+def and_left {n : Nat} : Formula n → Formula n := imp_left ∘ imp_left
+/-- 連言の右側を返す -/
+def and_right {n : Nat} : Formula n → Formula n := imp_left ∘ imp_right ∘ imp_left
+
+/-- 同値の左側を返す -/
+-- A↔B=(A→B)∧(B→A)
+def equiv_left {n : Nat} : Formula n → Formula n := imp_left ∘ and_left
+/-- 同値の右側を返す -/
+def equiv_right {n : Nat} : Formula n → Formula n := imp_right ∘ and_left
+
+
 end ZFC
