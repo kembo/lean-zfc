@@ -106,6 +106,20 @@ theorem «対偶'» {n : Nat}
     . 仮定探索
   . 仮定探索
 
+-- A=>¬¬A
+theorem «二重否定導入» {n : Nat}
+  (A : Formula n)
+  (G : List (Formula n))
+  (h : Deduction n (G 導 A))
+: Deduction n (G 導 否否A) := by
+  apply 含意除去 A
+  apply 含意導入
+  apply 含意導入
+  apply 含意除去 A
+  . 仮定探索
+  . 仮定探索
+  exact h
+
 -- 選言
 
 -- A→A∨B
@@ -175,6 +189,42 @@ theorem «選言の冪等性» {n : Nat} (A : Formula n) (G : List (Formula n))
         . apply «含意の反射律»
       . apply «含意の反射律»
   . apply «選言導入右»
+-- ¬(A∨B)=>¬A∧¬B
+theorem «選言の否定» {n : Nat}
+  (A B : Formula n)
+  (G : List (Formula n))
+  (h : Deduction n (G 導 否(AまたはB)))
+: Deduction n (G 導 否Aかつ否B) := by
+  apply 含意除去 (否(AまたはB))
+  apply 含意導入
+  apply 含意導入
+  -- [¬A→¬¬B,¬(¬A→B)] ⊢ ⊥
+  apply 含意除去 (否AならばB)
+  . 仮定探索
+  . apply 含意導入
+    apply 二重否定
+    apply 含意除去 (否A)
+    . 仮定探索
+    . 仮定探索
+  . exact h
+-- ¬A∧¬B=>¬(A∨B)
+theorem «選言の否定'» {n : Nat}
+  (A B : Formula n)
+  (G : List (Formula n))
+  (h : Deduction n (G 導 否Aかつ否B))
+: Deduction n (G 導 否(AまたはB)) := by
+  apply 含意除去 (否Aかつ否B)
+  apply 含意導入
+  apply 含意導入
+  -- [¬A→B,¬(¬A→¬¬B)] ⊢ ⊥
+  apply 含意除去 (否Aならば否否B)
+  . 仮定探索
+  . apply 含意導入
+    apply «二重否定導入»
+    apply 含意除去 (否A)
+    . 仮定探索
+    . 仮定探索
+  . exact h
 
 -- 連言
 
@@ -229,6 +279,41 @@ theorem «連言の対称律» {n : Nat} (A B : Formula n) (G : List (Formula n)
     . 仮定探索
     . 仮定探索
   . 仮定探索
+-- ¬(A∧B)=>¬A∨¬B
+theorem «連言の否定» {n : Nat}
+  (A B : Formula n)
+  (G : List (Formula n))
+  (h : Deduction n (G 導 否(AかつB)))
+: Deduction n (G 導 否Aまたは否B) := by
+  apply 含意除去 (否(AかつB))
+  apply 含意導入
+  apply 含意導入
+  apply 含意導入
+  -- [B,¬¬A,¬¬(A→¬B)] ⊢ ⊥
+  apply 含意除去 B
+  . apply 含意除去 A
+    . apply 二重否定
+      仮定探索
+    . apply 二重否定
+      仮定探索
+  . 仮定探索
+  exact h
+-- ¬A∨¬B=>¬(A∧B)
+theorem «連言の否定'» {n : Nat}
+  (A B : Formula n)
+  (G : List (Formula n))
+  (h : Deduction n (G 導 否Aまたは否B))
+: Deduction n (G 導 否(AかつB)) := by
+  apply 含意除去 (否Aまたは否B)
+  apply 含意導入
+  apply «二重否定導入»
+  apply 含意導入
+  -- [A,¬¬A→¬B] ⊢ ¬B
+  apply 含意除去 (否否A)
+  . 仮定探索
+  . apply «二重否定導入»
+    仮定探索
+  exact h
 
 -- 含意と同値
 
