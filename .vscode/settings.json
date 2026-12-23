@@ -1,0 +1,24 @@
+{
+  "editor.trimAutoWhitespace": false,
+  "lean4.input.customTranslations": {
+    "zok": "属",
+    "tou": "等",
+    "nara": "ならば",
+    "zc": "全",
+    "gi": "偽",
+    "hi": "否",
+    "katsu": "かつ",
+    "mata": "または",
+    "dou": "同",
+    "zai": "在",
+    "mit": "導",
+    "katei": "仮定探索",
+    "gand": "含意導入",
+    "ganj": "含意除去",
+    "niju": "二重否定",
+    "zend": "全称導入",
+    "zenj": "全称除去",
+    "hansha": "等号反射",
+    "chikan": "代入"
+  }
+}
