@@ -58,4 +58,13 @@ private def d : Formula 2 := 在 1 属 0
 #reduce subst 0 d
 #reduce (在 1 属 0 : Formula 1)
 
+-- その他追加の式変形用関数
+
+/-- 全称量化された式の本体に変数を代入した式を返す
+    全称量化された式でない場合そのまま返す-/
+def instantiate {n : Nat} (t : Fin n) (f : Formula n) : Formula n
+  := match f with
+    | quant_univ a => subst t a
+    | _ => f
+
 end ZFC
