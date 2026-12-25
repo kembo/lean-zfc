@@ -73,14 +73,10 @@ theorem t7b2 : Deduction 0 ([«対の公理»]導全在(Single 1 0)) := by
           apply «対偶»
           apply 含意導入
           -- {b,a,x} [b∈a↔(b=x∨b=x),¬(b∈a↔b=x),...] ⊢ b∈a↔b=x
-          apply 含意除去 ((0 等 2 または 0 等 2) 同 (0 等 2))
-          . -- {b,a,x} [b∈a↔(b=x∨b=x),¬(b∈a↔b=x),...] ⊢ ((b=x∨b=x)↔b=x)→b∈a↔b=x
-            apply 含意除去 ((0 属 1) 同 (0 等 2 または 0 等 2)) -- (b∈a↔(b=x∨b=x))
-            . apply «同値の推移律»
-            . 仮定探索
-          . apply 含意除去 ((0 等 2) 同 (0 等 2 または 0 等 2)) -- (b=x↔(b=x∨b=x))
-            . apply «同値の対称律»
-            . apply «選言の冪等性»
+          apply «同値の推移律»
+          . 仮定探索
+          . apply «同値の対称律»
+            apply «選言の冪等性»
         . -- {b,a,x} [¬(b∈a↔b=x),...] ⊢ ¬(b∈a↔b=x)
           仮定探索
       . -- {b,a,x} [¬(b∈a↔b=x),∀z(z∈a↔(z=x∨z=x)),...] ⊢ b∈a↔(b=x∨b=x)
@@ -112,35 +108,71 @@ end Japanese
 theorem t7c1 : Deduction 4 ([対 3 2 1, 和集合 1 0] 導 二項和 3 2 0) := by
   -- {u,p,y,x} [Pair x y p, Union p u] ⊢ BinaryUnion x y u
   -- {u,p,y,x} [∀w(w∈p↔(w=x∨w=y)),∀z(z∈u↔∃w(w∈p∧z∈w))] ⊢ ∀z(z∈u↔(z∈x∨z∈y))
-  -- {u,p,y,x} [∀w(Wp↔(w=x∨w=y)),∀z(Zu↔∃w(Wp∧Zw))] ⊢ ∀z(Zu↔(Zx∨Zy))
   let p : Formula 4 := 対 3 2 1
+  -- ∀w(w∈p↔(w=x∨w=y))
   let u : Formula 4 := 和集合 1 0
+  -- ∀z(z∈u↔∃w(w∈p∧z∈w))
+  -- {a} a∈u↔∃w(w∈p∧a∈w)
+  -- {a} A↔W
   let b : Formula 4 := 二項和 3 2 0
+  -- ∀z(z∈u↔(z∈x∨z∈y))
+  -- {a} a∈u↔(a∈x∨a∈y)
+  -- {a} A↔(X∨Y)
   apply 全称導入
-  -- {a,u,p,y,x} [∀w(Wp↔(w=x∨w=y)),∀z(Zu↔∃w(Wp∧Zw))] ⊢ Au↔(Ax∨Ay)
+  -- {a,u,p,y,x} [P,U] ⊢ B⟨a⟩
+  let ba : Formula 5 := instantiate 0 (shift b) -- Au↔(Ax∨Ay)
   apply 二重否定
   apply 含意導入
-  -- {a,u,p,y,x} [¬(Au↔(Ax∨Ay)),∀w(Wp↔(w=x∨w=y)),∀z(Zu↔∃w(Wp∧Zw))] ⊢ ⊥
-  apply 含意除去 (0属1 同 (在0属3かつ1属0))
-  --apply 含意除去 (subst 0 (u.quant_univ))
-  . -- {a,u,p,y,x} [¬(Au↔(Ax∨Ay)),∀w(Wp↔(w=x∨w=y)),∀z(Zu↔∃w(Wp∧Zw))] ⊢ ⊥ ¬(Au↔∃w(Wp∧Aw))
-    apply 含意除去 (否(0属1 同 (0属4または0属3)))
-    . -- {a,u,p,y,x} [¬(Au↔(Ax∨Ay)),∀w(Wp↔(w=x∨w=y)),∀z(Zu↔∃w(Wp∧Zw))] ⊢ ¬(Au↔(Ax∨Ay))→¬(Au↔∃w(Wp∧Aw))
+  -- {a,u,p,y,x} [¬B⟨a⟩,P,U] ⊢ ⊥
+  let ua : Formula 5 := instantiate 0 (shift u) -- Au↔∃w(Wp∧Aw)
+  --have : u' = (0属1 同 (在0属3かつ1属0)) := rfl
+  apply 含意除去 ua
+  . -- {a,u,p,y,x} [¬B⟨a⟩,P,U] ⊢ ¬(U⟨a⟩)
+    apply 含意除去 (否 ba) -- ¬(Au↔(Ax∨Ay))
+    . -- {a,u,p,y,x} [¬B⟨a⟩,P,U] ⊢ ¬(B⟨a⟩)→¬(U⟨a⟩)
       apply «対偶»
-      -- {a,u,p,y,x} [¬(Au↔(Ax∨Ay)),∀w(Wp↔(w=x∨w=y)),∀z(Zu↔∃w(Wp∧Zw))] ⊢ (Au↔∃w(Wp∧Aw))→(Au↔(Ax∨Ay))
+      -- {a,u,p,y,x} [¬B⟨a⟩,P,U] ⊢ U⟨a⟩→B⟨a⟩
       apply 含意導入
-      -- {a,u,p,y,x} [Au↔∃w(Wp∧Aw),¬(Au↔(Ax∨Ay)),∀w(Wp↔(w=x∨w=y)),...] ⊢ Au↔(Ax∨Ay)
-      apply 含意除去 ((在0属3かつ1属0)同(0属4または0属3))
-      . -- {a,u,p,y,x} [Au↔∃w(Wp∧Aw),¬(Au↔(Ax∨Ay)),∀w(Wp↔(w=x∨w=y)),...] ⊢ (∃w(Wp∧Aw)↔(Ax∨Ay))→(Au↔(Ax∨Ay))
-        apply 含意除去 (0 属 1 同 (在0 属 3 かつ 1 属 0))
-        . -- {a,u,p,y,x} [Au↔∃w(Wp∧Aw),¬(Au↔(Ax∨Ay)),∀w(Wp↔(w=x∨w=y)),...] ⊢ (Au↔∃w(Wp∧Aw))→(∃w(Wp∧Aw)↔(Ax∨Ay))→(Au↔(Ax∨Ay))
-      . -- {a,u,p,y,x} [Au↔∃w(Wp∧Aw),¬(Au↔(Ax∨Ay)),∀w(Wp↔(w=x∨w=y)),...] ⊢ ∃w(Wp∧Aw)↔(Ax∨Ay)
-        -- {a,u,p,y,x} [∀w¬((Wp∧Aw)↔(Ax∨Ay)),Au↔∃w(Wp∧Aw),¬(Au↔(Ax∨Ay)),∀w(Wp↔(w=x∨w=y)),...] ⊢ ⊥
-        . -- {a,u,p,y,x} [∀w¬((Wp∧Aw)↔(Ax∨Ay)),Au↔∃w(Wp∧Aw),¬(Au↔(Ax∨Ay)),∀w(Wp↔(w=x∨w=y)),...] ⊢ ⊥
-    . -- {a,u,p,y,x} [¬(Au↔(Ax∨Ay)),∀w(Wp↔(w=x∨w=y)),∀z(Zu↔∃w(Wp∧Zw))] ⊢ ¬(Au↔(Ax∨Ay))
+      -- {a,u,p,y,x} [U⟨a⟩,¬B⟨a⟩,P,U] ⊢ B⟨a⟩
+      -- {a,u,p,y,x} [A↔W,¬(A↔(X∨Y)),P,U] ⊢ A↔(X∨Y)
+      let ua' : Formula 5 := equiv_right ua -- ∃w(Wp∧Aw)
+      let ba' : Formula 5 := equiv_right ba -- X∨Y
+      --have : (ua' 同 ba') = ((在0属3かつ1属0)同(0属4または0属3)) := rfl
+      apply «同値の推移律»
+      . 仮定探索
+      . -- {a,u,p,y,x} [A↔W,¬(A↔(X∨Y)),P,U] ⊢ W↔(X∨Y)
+        -- {a,u,p,y,x} [U⟨a⟩,¬B⟨a⟩,∀w(w∈p↔(w=x∨w=y)),U] ⊢ (∃w(w∈p∧a∈w))↔(a∈x∨a∈y)
+        apply «連言導入»
+        . -- {a,u,p,y,x} [U⟨a⟩,¬B⟨a⟩,∀w(w∈p↔(w=x∨w=y)),U] ⊢ (∃w(w∈p∧a∈w))→(a∈x∨a∈y)
+          -- {a,u,p,y,x} [U⟨a⟩,¬B⟨a⟩,∀w(w∈p↔(w=x∨w=y)),U] ⊢ ¬(a∈x∨a∈y)→¬(∃w(w∈p∧a∈w))
+          -- {a,u,p,y,x} [¬(a∈x∨a∈y),U⟨a⟩,¬B⟨a⟩,P,U] ⊢ ¬(¬∀w¬(w∈p∧a∈w))
+          -- {a,u,p,y,x} [¬(a∈x∨a∈y),U⟨a⟩,¬B⟨a⟩,P,U] ⊢ ∀w¬(w∈p∧a∈w)
+          -- {v,a,u,p,y,x} [¬(a∈x∨a∈y),U⟨a⟩,¬B⟨a⟩,P,U] ⊢ ¬(v∈p∧a∈v)
+          -- {v,a,u,p,y,x} [v∈p∧a∈v,¬(a∈x∨a∈y),U⟨a⟩,¬B⟨a⟩,P,U] ⊢ ⊥
+          . -- {v,a,u,p,y,x} [v∈p∧a∈v,¬(a∈x∨a∈y),U⟨a⟩,¬B⟨a⟩,P,U] ⊢ ¬∀w(w∈p↔(w=x∨w=y))
+            -- {v,a,u,p,y,x} [v∈p∧a∈v,¬(a∈x∨a∈y),U⟨a⟩,¬B⟨a⟩,P,U] ⊢ ∃w¬(w∈p↔(w=x∨w=y))
+            -- {v,a,u,p,y,x} [v∈p∧a∈v,¬(a∈x∨a∈y),U⟨a⟩,¬B⟨a⟩,P,U] ⊢ ¬(v∈p↔(v=x∨v=y))
+            -- {v,a,u,p,y,x} [v∈p↔(v=x∨v=y),v∈p∧a∈v,¬(a∈x∨a∈y),U⟨a⟩,¬B⟨a⟩,P,U] ⊢ ⊥
+            . -- {v,a,u,p,y,x} [v∈p↔(v=x∨v=y),v∈p∧a∈v,¬(a∈x∨a∈y),U⟨a⟩,¬B⟨a⟩,P,U] ⊢ ¬v∈p
+              -- {v,a,u,p,y,x} [v∈p,v∈p↔(v=x∨v=y),v∈p∧a∈v,¬(a∈x∨a∈y),U⟨a⟩,¬B⟨a⟩,P,U] ⊢ ⊥
+              -- {v,a,u,p,y,x} [a∈v,v∈p,v∈p↔(v=x∨v=y),...,¬(a∈x∨a∈y),U⟨a⟩,¬B⟨a⟩,P,U] ⊢ ⊥
+              . -- {v,a,u,p,y,x} [a∈v,v∈p,v∈p↔(v=x∨v=y),...,¬(a∈x∨a∈y),U⟨a⟩,¬B⟨a⟩,P,U] ⊢ ¬(v=x∨v=y)
+                -- {v,a,u,p,y,x} [a∈v,v∈p,v∈p↔(v=x∨v=y),...,¬(a∈x∨a∈y),U⟨a⟩,¬B⟨a⟩,P,U] ⊢ ¬(v=x)∧¬(v=y)
+                . -- {v,a,u,p,y,x} [a∈v,v∈p,v∈p↔(v=x∨v=y),...,¬(a∈x∨a∈y),U⟨a⟩,¬B⟨a⟩,P,U] ⊢ ¬(v=x)
+                  -- {v,a,u,p,y,x} [v=x,a∈v,v∈p,v∈p↔(v=x∨v=y),...,¬(a∈x∨a∈y),U⟨a⟩,¬B⟨a⟩,P,U] ⊢ ⊥
+                  . -- {v,a,u,p,y,x} [v=x,a∈v,v∈p,v∈p↔(v=x∨v=y),...,¬(a∈x∨a∈y),U⟨a⟩,¬B⟨a⟩,P,U] ⊢ a∈x∨a∈y
+                    -- {v,a,u,p,y,x} [v=x,a∈v,v∈p,v∈p↔(v=x∨v=y),...,¬(a∈x∨a∈y),U⟨a⟩,¬B⟨a⟩,P,U] ⊢ a∈x
+                    -- {v,a,u,p,y,x} [v=x,a∈v,v∈p,v∈p↔(v=x∨v=y),...,¬(a∈x∨a∈y),U⟨a⟩,¬B⟨a⟩,P,U] ⊢ a∈v
+                . -- {v,a,u,p,y,x} [a∈v,v∈p,v∈p↔(v=x∨v=y),...,¬(a∈x∨a∈y),U⟨a⟩,¬B⟨a⟩,P,U] ⊢ ¬(v=y) => 以下略
+              . -- {v,a,u,p,y,x} [a∈v,v∈p,v∈p↔(v=x∨v=y),...,¬(a∈x∨a∈y),U⟨a⟩,¬B⟨a⟩,P,U] ⊢ v=x∨v=y
+                -- {v,a,u,p,y,x} [a∈v,v∈p,v∈p↔(v=x∨v=y),...,¬(a∈x∨a∈y),U⟨a⟩,¬B⟨a⟩,P,U] ⊢ (v∈p)→(v=x∨v=y)
+        . -- {a,u,p,y,x} [U⟨a⟩,¬B⟨a⟩,∀w(w∈p↔(w=x∨w=y)),U] ⊢ (a∈x∨a∈y)→(∃w(w∈p∧a∈w))
+        -- {a,u,p,y,x} [¬(W↔(X∨Y)),A↔W,¬(A↔(X∨Y)),P,U] ⊢ ⊥
+    . -- {a,u,p,y,x} [¬B⟨a⟩,P,U] ⊢ ¬(B⟨a⟩)
       仮定探索
-  . -- {a,u,p,y,x} [¬(Au↔(Ax∨Ay)),∀w(Wp↔(w=x∨w=y)),∀z(Zu↔∃w(Wp∧Zw))] ⊢ Au↔∃w(Wp∧Aw)
+  . -- {a,u,p,y,x} [¬B⟨a⟩,P,U] ⊢ U⟨a⟩
     apply 全称除去 0 (0属2 同 (在0属4かつ1属0))
+    -- {a,u,p,y,x} [¬B⟨a⟩,P,U] ⊢ U
     仮定探索
 
 
