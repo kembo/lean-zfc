@@ -1,50 +1,55 @@
-# Lean 4 学習ノート
+# 一階述語論理から自然数へ
 
-Lean 4.36.0 と Mathlib 4.36.0 を使います。VS Code でこのフォルダー全体を開いてください。
+「集合論の公理から自然数を作る」とき、どこまで自分の手でたどれるだろうか。Lean 4 で論理式の文法と推論規則を定義し、ZFC のうち必要な公理を使って自然数の集合 ω を構成するまでの個人学習記録です。
 
-ZFC の課題で使う日本語の記法は、[日本語入力の対応表](ZFC/README.md#日本語入力の対応表) を参照してください。
+目標は、空集合を含み、各要素 x とともにその後者 x ∪ {x} も含む集合のうち、最小のものがただ一つ存在すると示すことです。現在は第 7 章で、後者を作るために二つの集合の和を扱っています。
 
-## 最初の 5 分
+## どんな証明を書くのか
 
-1. [Study/Basics.lean](Study/Basics.lean) を開き、`#eval double 21` にカーソルを置く
-2. 右側の Lean Infoview に `42` が出たら、`21` を `30` に変えて結果を確認する
-3. [Study/Proofs.lean](Study/Proofs.lean) を開き、`square_add` の `by` の直後にカーソルを置く
-4. `⊢` の右側に証明する等式が表示されたら、`ring` の末尾にカーソルを移して残りの目標がなくなることを確認する
-
-Infoview が見えないときは `Ctrl+Shift+P` でコマンドパレットを開き、`Toggle InfoView` を検索して実行します。
-
-## PowerShell から試す
-
-新しい PowerShell で次のコマンドを実行します。
-
-```powershell
-Set-Location D:\work_space\Lean
-lake env lean Study/Basics.lean
-lake env lean Study/Proofs.lean
-lake build
-lake exe study
-```
-
-- `lake env lean` は指定したファイルを検査し、`#eval` や `#check` の結果を表示する
-- `lake build` は [Study.lean](Study.lean) から読み込む練習ファイルと [Main.lean](Main.lean) をビルドする
-- `lake exe study` は `main` を実行し、初期状態では「21 の 2 倍は 42 です。」と表示する
-
-## 練習ファイルを増やす
-
-`Study/Practice.lean` を作成して、次の例を試せます。
+例えば「仮定なしで A → A を導ける」という主張は、次のように書けます。
 
 ```lean
-import Study.Basics
+import ZFC.Ch04Propositional
 
-#eval double (double 5)
-example : double 5 = 10 := by
-  rfl
+open ZFC
+open scoped ZFC.Japanese
+
+example {n : Nat} (A : Formula n) : Deduction n ([] 導 A ならば A) := by
+  apply 含意導入
+  仮定探索
 ```
 
-毎回のビルドでも検査したい場合は、`Study.lean` に `import Study.Practice` を追加します。
+`A ならば A` は自作した言語の式です。`Deduction n` は、その式に至る証明の木を指定の推論規則から組み立てられることを表します。`含意導入` で A を仮定に加えると、残る目標は「A から A を導くこと」なので、`仮定探索` で閉じられます。
 
-## 困ったとき
+Lean の `Nat` や `Fin` は変数の番号を管理するために使います。集合論の中での 0 は空集合として扱います。集合論の公理も自作の言語で書き、各証明で使うものを仮定リストに入れます。
 
-- `lake` が見つからない場合は、VS Code やターミナルを完全に終了して開き直す
-- 別の PC で再構築する場合は、Git と Elan の導入後にこのフォルダーで `lake exe cache get`、`lake build` の順で実行する
-- Lean のバージョンは `lean-toolchain`、依存ライブラリのリビジョンは `lake-manifest.json` に記録される
+## 進捗
+
+| 章 | 内容 | 状態 |
+|---|---|---|
+| 1 | [式と変数](ZFC/Ch01Syntax.lean) | 完了 |
+| 2 | [否定・連言・選言・同値・存在量化](ZFC/Ch02Connectives.lean) | 完了 |
+| 3 | [変数の付け替えと代入](ZFC/Ch03Substitution.lean) | 完了 |
+| 4 | [自然演繹の規則](ZFC/Ch04Deduction.lean)と[命題論理の証明](ZFC/Ch04Propositional.lean) | 完了 |
+| 5 | [量化と等号](ZFC/Ch05Quantifiers.lean) | 完了 |
+| 6 | [外延性と空集合の一意性](ZFC/Ch06EmptySet.lean) | 完了 |
+| 7 | [単集合・二項和・後者](ZFC/Ch07Successor.lean) | 7c の二項和を証明中 |
+| 8 | 帰納的集合と ω | 未着手 |
+
+[課題集](ZFC/README.md) に各章の目標、式の読み方、変数番号の例をまとめています。
+
+## 手元で試す
+
+Git と Lean のツールチェーン管理ツール Elan を用意し、リポジトリを取得したディレクトリで次を実行します。Lean のバージョンは [lean-toolchain](lean-toolchain) で 4.36.0 に固定しています。Mathlib を含む外部パッケージは不要です。
+
+```sh
+lake build ZFC.Ch06EmptySet
+```
+
+これで第 1〜6 章を検査できます。引数なしの `lake build` は第 7 章も含むため、現在は未完成の証明でエラーになります。作業途中の証明も同じブランチに残しています。
+
+VS Code では Lean 4 拡張機能を入れ、リポジトリのルートを開きます。例えば [第 4 章の含意の反射律](ZFC/Ch04Propositional.lean) で `apply 含意導入` の直後にカーソルを置くと、Infoview で仮定が増えたことを確認できます。日本語の演算子は `\nara` で「ならば」のように入力できます。[日本語入力の対応表](ZFC/README.md#日本語入力の対応表) も参照してください。
+
+## AI の利用
+
+ChatGPT（Codex）を、課題の設計、Lean の文法の学習、証明方針の相談、コードのレビュー、開発環境の整備に使っています。定義や証明はできる限り自分で考えて書く方針です。補助タクティクスの実装や既存の証明の整理、README の執筆にも AI を使っています。
