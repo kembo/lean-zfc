@@ -100,16 +100,7 @@ theorem «存在除去» {n : Nat}
       apply 含意導入
       apply 含意除去 (shift Q)
       . 仮定探索
-      . apply «一般弱化» h2
-        -- [P,↑G]⊆[P,↑¬Q,↑∃P,↑G]
-        intro z
-        by_cases hz : z=P
-        . simp [hz]
-        . simp [hz]
-          intro x hx hxz
-          right
-          right
-          exact ⟨x, hx, hxz⟩
+      . 弱化 h2
   . exact h1
 
 end ZFC

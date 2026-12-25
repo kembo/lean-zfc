@@ -108,4 +108,18 @@ theorem «一般弱化» {n : Nat}
     . apply (ih1 D hg)
     . apply (ih2 D hg)
 
+namespace Japanese
+
+-- 共通の先頭を残し、追加された仮定を右側から取り除いて包含関係を示す。
+scoped macro ("弱化") h:term : tactic =>
+  `(tactic| focus
+    apply «一般弱化» $h
+    repeat first
+      | exact List.Subset.refl _
+      | apply List.cons_subset_cons
+      | apply List.subset_cons_of_subset
+    done
+  )
+
+end Japanese
 end ZFC

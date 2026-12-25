@@ -79,10 +79,7 @@ theorem «対偶» {n : Nat}
   . 仮定探索
   -- [A,¬B] ⊢ B
   apply 含意除去 A
-  . apply «一般弱化» h
-    -- [G] ⊆ [A,¬B,G]
-    intro z hg
-    simp [hg]
+  . 弱化 h
   . 仮定探索
 
 -- (¬B→¬A)=>(A→B)
@@ -99,10 +96,7 @@ theorem «対偶'» {n : Nat}
   apply 含意除去 A
   . -- [¬B,A] ⊢ ¬A
     apply 含意除去 (否B)
-    . apply «一般弱化» h
-      -- [G] ⊆ [¬B,A,G]
-      intro z hg
-      simp [hg]
+    . 弱化 h
     . 仮定探索
   . 仮定探索
 
@@ -116,15 +110,18 @@ theorem «二重否定導入» {n : Nat}
   apply 含意導入
   apply 含意導入
   apply 含意除去 A
-  . 仮定探索
-  . 仮定探索
+  <;> 仮定探索
   exact h
 
 -- 選言
 
--- A→A∨B
-theorem «選言導入左» {n : Nat} (A B : Formula n) (G : List (Formula n))
-: Deduction n (G 導 Aならば(AまたはB)) := by
+-- A=>A∨B
+theorem «選言導入左» {n : Nat}
+  (A B : Formula n)
+  (G : List (Formula n))
+  (h : Deduction n (G 導 A))
+: Deduction n (G 導 AまたはB) := by
+  apply 含意除去 A
   -- [] ⊢ A→(¬A)→B
   apply 含意導入
   apply 含意導入
@@ -132,18 +129,29 @@ theorem «選言導入左» {n : Nat} (A B : Formula n) (G : List (Formula n))
   apply 含意導入
   -- [¬B,¬A,A] ⊢ ⊥
   apply 含意除去 A
-  . 仮定探索
-  . 仮定探索
--- A→B∨A
-theorem «選言導入右» {n : Nat} (A B : Formula n) (G : List (Formula n))
-: Deduction n (G 導 Aならば(BまたはA)) := by
+  <;> 仮定探索
+  exact h
+-- A=>B∨A
+theorem «選言導入右» {n : Nat}
+  (A B : Formula n)
+  (G : List (Formula n))
+  (h : Deduction n (G 導 A))
+: Deduction n (G 導 BまたはA) := by
+  apply 含意除去 A
   -- [] ⊢ A→(¬B)→A
   apply 含意導入
   apply 含意導入
   仮定探索
--- (A→C)→(B→C)→(A∨B)→C
-theorem «選言除去» {n : Nat} (A B C : Formula n) (G : List (Formula n))
-: Deduction n (G 導 (AならばC)ならば(BならばC)ならば(AまたはB)ならばC) := by
+  exact h
+-- (A→C)=>(B→C)=>(A∨B)→C
+theorem «選言除去» {n : Nat}
+  (A B C : Formula n)
+  (G : List (Formula n))
+  (h1 : Deduction n (G 導 AならばC))
+  (h2 : Deduction n (G 導 BならばC))
+: Deduction n (G 導 (AまたはB)ならばC) := by
+  apply 含意除去 (BならばC)
+  apply 含意除去 (AならばC)
   -- [] ⊢ (A→C)→(B→C)→(A∨B)→C
   apply 含意導入
   apply 含意導入
@@ -166,29 +174,25 @@ theorem «選言除去» {n : Nat} (A B C : Formula n) (G : List (Formula n))
   apply 含意除去 C
   . 仮定探索
   apply 含意除去 A
-  . 仮定探索
-  仮定探索
+  <;> 仮定探索
+  exact h1
+  exact h2
 -- A↔(A∨A)
 theorem «選言の冪等性» {n : Nat} (A : Formula n) (G : List (Formula n))
 : Deduction n (G 導 A同(AまたはA)) := by
   apply 含意導入
   -- [(A→A∨A)→¬(A∨A→A)] ⊢ ⊥
-  apply 含意除去 (A ならば A または A)
-  . apply 含意導入
-    -- [A→A∨A,(A→A∨A)→¬(A∨A→A)] ⊢ ⊥
-    apply 含意除去 (AまたはAならばA)
-    . -- [A→A∨A,(A→A∨A)→¬(A∨A→A)] ⊢ ¬(A∨A→A)
-      apply 含意除去 (AならばAまたはA)
-      . 仮定探索
-      -- [A→A∨A,(A→A∨A)→¬(A∨A→A)] ⊢ A→A∨A
+  apply 含意除去 (AまたはAならばA)
+  . apply 含意除去 (AならばAまたはA)
+    . 仮定探索
+    . -- [(A→A∨A)→¬(A∨A→A)] ⊢ A→A∨A
+      apply 含意導入
       apply «選言導入右»
-    . -- [A→A∨A,(A→A∨A)→¬(A∨A→A)] ⊢ A∨A→A
-      apply 含意除去 (AならばA)
-      . apply 含意除去 (AならばA)
-        . apply «選言除去»
-        . apply «含意の反射律»
-      . apply «含意の反射律»
-  . apply «選言導入右»
+      仮定探索
+  . -- [(A→A∨A)→¬(A∨A→A)] ⊢ A∨A→A
+    apply «選言除去»
+    <;> apply 含意導入
+    <;> 仮定探索
 -- ¬(A∨B)=>¬A∧¬B
 theorem «選言の否定» {n : Nat}
   (A B : Formula n)
@@ -204,8 +208,7 @@ theorem «選言の否定» {n : Nat}
   . apply 含意導入
     apply 二重否定
     apply 含意除去 (否A)
-    . 仮定探索
-    . 仮定探索
+    <;> 仮定探索
   . exact h
 -- ¬A∧¬B=>¬(A∨B)
 theorem «選言の否定'» {n : Nat}
@@ -222,15 +225,20 @@ theorem «選言の否定'» {n : Nat}
   . apply 含意導入
     apply «二重否定導入»
     apply 含意除去 (否A)
-    . 仮定探索
-    . 仮定探索
+    <;> 仮定探索
   . exact h
 
 -- 連言
 
--- A→B→A∧B
-theorem «連言導入» {n : Nat} (A B : Formula n) (G : List (Formula n))
-: Deduction n (G 導 AならばBならば(AかつB)) := by
+-- A=>B=>A∧B
+theorem «連言導入» {n : Nat}
+  (A B : Formula n)
+  (G : List (Formula n))
+  (ha : Deduction n (G 導 A))
+  (hb : Deduction n (G 導 B))
+: Deduction n (G 導 AかつB) := by
+  apply 含意除去 B
+  apply 含意除去 A
   -- A→B→¬(A→¬B)
   apply 含意導入
   apply 含意導入
@@ -238,12 +246,17 @@ theorem «連言導入» {n : Nat} (A B : Formula n) (G : List (Formula n))
   -- [A→¬B,B,A] ⊢ ⊥
   apply 含意除去 B
   . apply 含意除去 A
-    . 仮定探索
-    . 仮定探索
+    <;> 仮定探索
   . 仮定探索
--- A∧B→A
-theorem «連言除去左» {n : Nat} (A B : Formula n) (G : List (Formula n))
-: Deduction n (G 導 (AかつB)ならばA) := by
+  exact ha
+  exact hb
+-- A∧B=>A
+theorem «連言除去左» {n : Nat}
+  (A B : Formula n)
+  (G : List (Formula n))
+  (h : Deduction n (G 導 (AかつB)))
+: Deduction n (G 導 A) := by
+  apply 含意除去 (AかつB)
   apply 含意導入
   apply 二重否定
   apply 含意導入
@@ -252,11 +265,15 @@ theorem «連言除去左» {n : Nat} (A B : Formula n) (G : List (Formula n))
   . apply 含意導入
     apply 含意導入
     apply 含意除去 A
-    . 仮定探索
-    . 仮定探索
--- A∧B→B
-theorem «連言除去右» {n : Nat} (A B : Formula n) (G : List (Formula n))
-: Deduction n (G 導 (AかつB)ならばB) := by
+    <;> 仮定探索
+  exact h
+-- A∧B=>B
+theorem «連言除去右» {n : Nat}
+  (A B : Formula n)
+  (G : List (Formula n))
+  (h : Deduction n (G 導 (AかつB)))
+: Deduction n (G 導 B) := by
+  apply 含意除去 (AかつB)
   apply 含意導入
   apply 二重否定
   apply 含意導入
@@ -264,9 +281,14 @@ theorem «連言除去右» {n : Nat} (A B : Formula n) (G : List (Formula n))
   . 仮定探索
   . apply 含意導入
     仮定探索
--- A∧B→B∧A
-theorem «連言の対称律» {n : Nat} (A B : Formula n) (G : List (Formula n))
-: Deduction n (G 導 (AかつB)ならば(BかつA)) := by
+  exact h
+-- A∧B=>B∧A
+theorem «連言の対称律» {n : Nat}
+  (A B : Formula n)
+  (G : List (Formula n))
+  (h : Deduction n (G 導 (AかつB)))
+: Deduction n (G 導 (BかつA)) := by
+  apply 含意除去 (AかつB)
   -- [] ⊢ ¬(A→¬B)→¬(B→¬A)
   apply «対偶»
   -- [] ⊢ (B→¬A)→A→¬B
@@ -276,9 +298,9 @@ theorem «連言の対称律» {n : Nat} (A B : Formula n) (G : List (Formula n)
   -- [B,A,B→¬A] ⊢ ⊥
   apply 含意除去 A
   . apply 含意除去 B
-    . 仮定探索
-    . 仮定探索
+    <;> 仮定探索
   . 仮定探索
+  exact h
 -- ¬(A∧B)=>¬A∨¬B
 theorem «連言の否定» {n : Nat}
   (A B : Formula n)
@@ -317,22 +339,28 @@ theorem «連言の否定'» {n : Nat}
 
 -- 含意と同値
 
--- (A→B)→(B→C)→(A→C)
-theorem «含意の推移律» {n : Nat} (A B C : Formula n) (G : List (Formula n))
-: Deduction n (G 導 (AならばB)ならば(BならばC)ならば(AならばC)) := by
+-- (A→B)=>(B→C)=>(A→C)
+theorem «含意の推移律» {n : Nat}
+  (A B C : Formula n)
+  (G : List (Formula n))
+  (h1 : Deduction n (G 導 AならばB))
+  (h2 : Deduction n (G 導 BならばC))
+: Deduction n (G 導 AならばC) := by
   apply 含意導入
-  apply 含意導入
-  apply 含意導入
-  -- [A,B→C,A→B] ⊢ C
   apply 含意除去 B
-  . 仮定探索
+  . 弱化 h2
   . apply 含意除去 A
+    . 弱化 h1
     . 仮定探索
-    . 仮定探索
-
--- (A↔B)→(B↔C)→(A↔C)
-theorem «同値の推移律» {n : Nat} (A B C : Formula n) (G : List (Formula n))
-: Deduction n (G 導 (A同B)ならば(B同C)ならば(A同C)) := by
+-- (A↔B)=>(B↔C)=>(A↔C)
+theorem «同値の推移律» {n : Nat}
+  (A B C : Formula n)
+  (G : List (Formula n))
+  (h1 : Deduction n (G 導 A同B))
+  (h2 : Deduction n (G 導 B同C))
+: Deduction n (G 導 A同C) := by
+  apply 含意除去 (B同C)
+  apply 含意除去 (A同B)
   apply 含意導入
   apply 含意導入
   -- [¬((B→C)→¬(C→B)), ... ] ⊢ A↔C
@@ -358,19 +386,23 @@ theorem «同値の推移律» {n : Nat} (A B C : Formula n) (G : List (Formula 
       apply 含意除去 B
       . 仮定探索
       apply 含意除去 A
-      . 仮定探索
-      . 仮定探索
+      <;> 仮定探索
   . -- [C→B,B→C,B→A,A→B, ... ] ⊢ ⊥ C→A
     apply 含意導入
     apply 含意除去 B
     . 仮定探索
     apply 含意除去 C
-    . 仮定探索
-    . 仮定探索
+    <;> 仮定探索
+  exact h1
+  exact h2
 
--- (A↔B)→(B↔A)
-theorem «同値の対称律» {n : Nat} (A B : Formula n) (G : List (Formula n))
-: Deduction n (G 導 (A同B)ならば(B同A)) := by
+-- (A↔B)=>(B↔A)
+theorem «同値の対称律» {n : Nat}
+  (A B : Formula n)
+  (G : List (Formula n))
+  (h : Deduction n (G 導 A同B))
+: Deduction n (G 導 B同A) := by
   apply «連言の対称律»
+  exact h
 
 end ZFC
