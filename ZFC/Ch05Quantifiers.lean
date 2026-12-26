@@ -103,4 +103,27 @@ theorem «存在除去» {n : Nat}
       . 弱化 h2
   . exact h1
 
+-- ∃¬P=>¬(∀P)
+theorem «全称否定» {n : Nat}
+  (P : Formula (n + 1))
+  (G : List (Formula n))
+  (h : Deduction n (G 導 在否P))
+: Deduction n (G 導 否(全P)) := by
+  -- ⊢ ¬(∀P)
+  apply 含意導入
+  -- ∀P ⊢ ⊥
+  apply 含意除去 (在否P)
+  . -- ∀P ⊢ ¬(∃¬P)
+    apply «二重否定導入»
+    -- ∀P ⊢ ∀¬¬P
+    apply 全称導入
+    -- {x} (∀P)' ⊢ ¬¬P⟨x⟩
+    apply «二重否定導入»
+    -- {x} (∀P)' ⊢ P⟨x⟩
+    rw [← subst_expand_shift P]
+    apply 全称除去
+    rw [subst_expand_shift P]
+    仮定探索
+  . 弱化 h
+
 end ZFC

@@ -96,5 +96,44 @@ def equiv_left {n : Nat} : Formula n → Formula n := imp_left ∘ and_left
 /-- 同値の右側を返す -/
 def equiv_right {n : Nat} : Formula n → Formula n := imp_right ∘ and_left
 
+theorem rename_inverse {n m : Nat}
+  (f : Fin n → Fin m)
+  (g : Fin m → Fin n)
+  (h : ∀ i, g (f i) = i)
+  (P : Formula n)
+: rename g (rename f P) = P := by
+  match P with
+  | belongs a b =>
+    let h1 : (rename g (rename f (a 属 b))) = ((g (f a)) 属 (g (f b))) := by rfl
+    simp [h1, h]
+  | equal a b =>
+    let h1 : (rename g (rename f (a 等 b))) = ((g (f a)) 等 (g (f b))) := by rfl
+    simp [h1, h]
+  | bottom => rfl
+  | imp a b =>
+    let h1 : (rename g (rename f (a ならば b))) = ((rename g (rename f a)) ならば (rename g (rename f b))) := by rfl
+    simp [h1]
+    constructor
+    <;> apply rename_inverse f g h
+  | quant_univ a =>
+    let h1 : (rename g (rename f (全a))) = (全(rename (expand g) (rename (expand f) a))) := by rfl
+    let h2 : ∀j, (expand g) ((expand f) j) = j := by
+      intro j
+      cases j using Fin.cases with
+      | zero => rfl
+      | succ i =>
+        let h2 : (expand g) ((expand f) i.succ) = (g (f i)).succ := by rfl
+        simp [h2, h i]
+    simp [h1]
+    apply rename_inverse (expand f) (expand g) h2
+
+/-- 変数 0 を固定して残りの変数番号を 1 つずつ増やした式に `subst 0` を適用すると、元の式に戻る。 -/
+theorem subst_expand_shift {n : Nat} (P : Formula (n + 1))
+: subst 0 (rename (expand Fin.succ) P) = P := by
+  apply rename_inverse
+  intro j
+  cases j using Fin.cases with
+  | zero => rfl
+  | succ i => rfl
 
 end ZFC
