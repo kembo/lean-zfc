@@ -252,7 +252,7 @@ theorem «連言導入» {n : Nat}
   exact hb
 -- A∧B=>A
 theorem «連言除去左» {n : Nat}
-  (A B : Formula n)
+  (B A : Formula n)
   (G : List (Formula n))
   (h : Deduction n (G 導 (AかつB)))
 : Deduction n (G 導 A) := by
@@ -354,7 +354,7 @@ theorem «含意の推移律» {n : Nat}
     . 仮定探索
 -- (A↔B)=>(B↔C)=>(A↔C)
 theorem «同値の推移律» {n : Nat}
-  (A B C : Formula n)
+  (B A C : Formula n)
   (G : List (Formula n))
   (h1 : Deduction n (G 導 A同B))
   (h2 : Deduction n (G 導 B同C))
